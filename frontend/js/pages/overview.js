@@ -22,6 +22,16 @@ export const OverviewPanel = {
         <div class="label">收盘权益</div>
         <div class="value num">{{ fmt(overview.pnl && overview.pnl.equity) }}</div>
       </div>
+      <div class="stat-card">
+        <div class="label">批边齐套灯</div>
+        <div class="value num" :class="(overview.edge_audit && overview.edge_audit.齐套) ? 'edge-ok' : 'edge-bad'">
+          {{ (overview.edge_audit && overview.edge_audit.齐套) ? "齐套" : "缺边·红" }}
+        </div>
+        <div class="label" style="margin-top:0.3rem">
+          全边 {{ (overview.edge_audit && overview.edge_audit.complete_batches) || 0 }}
+          / 半边 {{ (overview.edge_audit && overview.edge_audit.half_batches) || 0 }}
+        </div>
+      </div>
     </div>
     <h3 style="margin-top:1rem">主链进度</h3>
     <ol>

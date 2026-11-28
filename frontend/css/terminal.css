@@ -309,3 +309,14 @@ body {
     grid-template-columns: 1fr;
   }
 }
+/* 批边同生：齐套灯（quant-10） */
+.edge-ok {
+  color: var(--green);
+  font-weight: 700;
+  font-family: var(--mono);
+}
+.edge-bad {
+  color: var(--red);
+  font-weight: 700;
+  font-family: var(--mono);
+}

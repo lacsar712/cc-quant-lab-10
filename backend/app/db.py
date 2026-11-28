@@ -63,10 +63,41 @@ CREATE TABLE IF NOT EXISTS 回测批次 (
     状态 TEXT NOT NULL DEFAULT '排队',
     胜率 REAL,
     最大回撤 REAL,
+    指纹 TEXT,
+    期望边数 INTEGER NOT NULL DEFAULT 0,
+    拒因 TEXT,
     运行时刻 TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (策略_id) REFERENCES 策略(id),
     FOREIGN KEY (品种_id) REFERENCES 品种(id)
 );
+
+CREATE TABLE IF NOT EXISTS 批次边 (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    回测批次_id INTEGER NOT NULL,
+    序号 INTEGER NOT NULL,
+    边码 TEXT NOT NULL,
+    指纹 TEXT,
+    写入时刻 TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (回测批次_id) REFERENCES 回测批次(id),
+    UNIQUE (回测批次_id, 序号)
+);
+
+CREATE INDEX IF NOT EXISTS idx_edge_batch ON 批次边(回测批次_id);
+CREATE INDEX IF NOT EXISTS idx_edge_fingerprint ON 批次边(指纹);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_batch_fingerprint ON 回测批次(指纹) WHERE 指纹 IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS 批次边归档 (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    回测批次_id INTEGER,
+    批次号 TEXT NOT NULL,
+    序号 INTEGER NOT NULL,
+    边码 TEXT NOT NULL,
+    指纹 TEXT,
+    拒因 TEXT,
+    归档时刻 TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_edge_archive_fp ON 批次边归档(指纹);
 
 CREATE TABLE IF NOT EXISTS 权益点 (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

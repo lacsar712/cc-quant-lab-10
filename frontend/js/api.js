@@ -53,6 +53,21 @@ export const api = {
   async backtestBatches() {
     return parseJson(await fetch("/api/backtest/batches"));
   },
+  async batchQueue() {
+    return parseJson(await fetch("/api/backtest/queue"));
+  },
+  async halfBatches() {
+    return parseJson(await fetch("/api/backtest/half-batches"));
+  },
+  async batchEdges(id) {
+    return parseJson(await fetch(`/api/backtest/batches/${id}/edges`));
+  },
+  async archivedEdges() {
+    return parseJson(await fetch("/api/backtest/edges/archived"));
+  },
+  async edgeAudit() {
+    return parseJson(await fetch("/api/backtest/edge-audit"));
+  },
   async runBacktest(payload) {
     return parseJson(
       await fetch("/api/backtest/run", {

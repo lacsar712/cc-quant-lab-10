@@ -136,6 +136,7 @@ async def api_overview():
         data = help_svc.lab_overview(conn)
         data["pnl"] = pnl_svc.pnl_overview(conn)
         data["activity"] = help_svc.recent_activity(conn)
+        data["edge_audit"] = val_svc.audit_batch_edges(conn)
     return jsonify(data)
 
 
@@ -238,6 +239,59 @@ async def api_batches():
         return jsonify({"items": bt_svc.list_batches(conn)})
 
 
+@app.get("/api/backtest/queue")
+async def api_batch_queue():
+    """队列详情：齐套灯、批数、边表行数同数；现行列只含全边批。"""
+    gate = _auth_json()
+    if gate:
+        return gate
+    with get_db() as conn:
+        ledger = bt_svc.batch_queue_ledger(conn)
+        ledger["items"] = bt_svc.list_complete_batches(conn)
+        ledger["half_items"] = bt_svc.list_half_batches(conn)
+    return jsonify(ledger)
+
+
+@app.get("/api/backtest/half-batches")
+async def api_half_batches():
+    """半边读口：缺边批与全边批分列，带半批拒因。"""
+    gate = _auth_json()
+    if gate:
+        return gate
+    with get_db() as conn:
+        return jsonify({"items": bt_svc.list_half_batches(conn)})
+
+
+@app.get("/api/backtest/batches/<int:bid>/edges")
+async def api_batch_edges(bid: int):
+    """边表卡片：单批边表行。"""
+    gate = _auth_json()
+    if gate:
+        return gate
+    with get_db() as conn:
+        return jsonify({"items": bt_svc.list_edges(conn, bid)})
+
+
+@app.get("/api/backtest/edges/archived")
+async def api_archived_edges():
+    """归档轨：残边审计，与现行全边轨读引用不同。"""
+    gate = _auth_json()
+    if gate:
+        return gate
+    with get_db() as conn:
+        return jsonify({"items": bt_svc.list_archived_edges(conn)})
+
+
+@app.get("/api/backtest/edge-audit")
+async def api_edge_audit():
+    """校验摘要：独立以边表行数核账，缺边即红。"""
+    gate = _auth_json()
+    if gate:
+        return gate
+    with get_db() as conn:
+        return jsonify(val_svc.audit_batch_edges(conn))
+
+
 @app.post("/api/backtest/run")
 async def api_run_backtest():
     gate = _auth_json()
@@ -248,9 +302,14 @@ async def api_run_backtest():
     if not ok:
         return jsonify({"error": msg}), 400
     capital = body.get("capital")
+    fingerprint = body.get("fingerprint")
     with get_db() as conn:
         result = bt_svc.run_backtest_batch(
-            conn, int(body["strategy_id"]), int(body["symbol_id"]), capital
+            conn,
+            int(body["strategy_id"]),
+            int(body["symbol_id"]),
+            capital,
+            fingerprint=str(fingerprint) if fingerprint else None,
         )
     if not result.get("ok"):
         return jsonify(result), 400
